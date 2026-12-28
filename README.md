@@ -262,16 +262,23 @@ Transfer funds:
   }
 ```
 
-Get Trade history:
+Get trade history, one page at a time. `Limit` sets the requested page size.
+Each successful call to `NextPage` replaces the contents of `trades`, so
+process the page before requesting the next one.
+
 ```go
   var trades []coinbasepro.Trade
-  cursor := client.ListTrades("BTC-USD")
+  cursor := client.ListTrades("BTC-USD", coinbasepro.ListTradesParams{
+    Pagination: coinbasepro.PaginationParams{Limit: 100},
+  })
 
   for cursor.HasMore {
     if err := cursor.NextPage(&trades); err != nil {
-      for _, t := range trades {
-        println(trade.CoinbaseID)
-      }
+      println(err.Error())
+      break
+    }
+    for _, trade := range trades {
+      println(trade.TradeID)
     }
   }
 ```
